@@ -84,3 +84,7 @@ uv run --python 3.12 python tests/mock_llm.py
 - 不錄音,也不錄影片。
 - AI 寫的內容可能看錯,需要人工核對。
 - 修改 `sw.js` 的快取清單時,請一併更新 `CACHE` 版本號。
+
+## 授權
+
+[MIT](LICENSE)
