@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2457d6">
+<title>SOP 錄製器</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<aside>
+  <h1>SOP 錄製器</h1>
+  <div class="sub">操作一遍,自動截圖,整理成圖文步驟。</div>
+
+  <section>
+    <h2>錄製</h2>
+    <div class="row">
+      <button class="pri" id="btnStart">開始錄製</button>
+      <button class="danger" id="btnStop" disabled>停止</button>
+    </div>
+    <div class="row mt">
+      <button id="btnShot" disabled>擷取這一步</button>
+      <button id="btnPip" disabled>浮動控制窗</button>
+    </div>
+    <div class="mt" id="recStatus" role="status"></div>
+    <label class="inline mt"><input type="checkbox" id="cfgAuto" checked> 畫面變化時自動擷取</label>
+    <label for="cfgSense">靈敏度</label>
+    <select id="cfgSense">
+      <option value="0.015">高(小變化也擷取)</option>
+      <option value="0.04" selected>中</option>
+      <option value="0.15">低(換頁才擷取)</option>
+    </select>
+    <div class="warn">分享「整個螢幕」時,通知和浮動控制窗也會被拍到。只分享要示範的視窗比較安全。</div>
+  </section>
+
+  <section>
+    <details id="cfgBox">
+      <summary><h2>AI 設定(選用)</h2></summary>
+      <label for="cfgBase">Base URL</label><input type="text" id="cfgBase" placeholder="https://.../v1" autocomplete="off">
+      <label for="cfgModel">Model(須支援圖片輸入)</label><input type="text" id="cfgModel" placeholder="模型名稱" autocomplete="off">
+      <!-- 不用 type=password:否則瀏覽器密碼管理員會把網站帳密自動填進 Model / API Key -->
+      <label for="cfgKey">API Key</label><input type="text" id="cfgKey" class="secret" placeholder="sk-..." autocomplete="off" spellcheck="false">
+      <label for="cfgApi">API 格式</label><select id="cfgApi">
+        <option value="chat">Chat Completions</option>
+        <option value="responses">Responses</option>
+      </select>
+      <label for="cfgTimeout">單次請求逾時(秒)</label><input type="number" id="cfgTimeout" min="5" max="600" value="180">
+      <div class="warn">設定存在本機 localStorage。請使用測試用 key,不要在共用電腦留下。</div>
+    </details>
+  </section>
+</aside>
+
+<main>
+  <div class="bar">
+    <span class="mut" id="count"></span>
+    <span class="spacer"></span>
+    <button class="pri" id="btnAI" disabled>AI 撰寫步驟</button>
+    <button id="btnCancel" hidden>取消</button>
+    <button id="btnFolder" disabled>存到資料夾</button>
+    <button id="btnHtml" disabled>下載 HTML</button>
+    <button class="danger" id="btnClear" disabled>清空</button>
+  </div>
+  <div id="message" role="status" hidden></div>
+  <div id="content">
+    <div id="intro">
+      <h3>示範一次,就有一份 SOP</h3>
+      <ol>
+        <li>按「開始錄製」,選要示範的視窗。</li>
+        <li>照常操作。畫面有明顯變化並停下來時會自動截圖,也可以用「浮動控制窗」手動擷取並加備註。</li>
+        <li>刪掉多餘的步驟,把敏感資訊遮掉、重點框起來。</li>
+        <li>自己填說明,或讓 AI 撰寫初稿,再匯出。</li>
+      </ol>
+      <p class="mut">也可以把現成的截圖拖進來,或直接貼上。截圖存在這台電腦的瀏覽器裡;按下「AI 撰寫步驟」並確認後才會送到你設定的端點。</p>
+    </div>
+    <div id="doc" hidden>
+      <input type="text" id="docTitle" aria-label="SOP 名稱" placeholder="SOP 名稱">
+      <textarea id="docSummary" aria-label="用途說明" placeholder="用途說明"></textarea>
+      <ol id="steps"></ol>
+    </div>
+  </div>
+</main>
+
+<dialog id="editor" aria-labelledby="editorTitle">
+  <div class="row">
+    <h2 id="editorTitle">標註截圖</h2>
+    <label class="inline"><input type="radio" name="tool" value="hide" checked> 塗黑遮蔽</label>
+    <label class="inline"><input type="radio" name="tool" value="box"> 紅框標示</label>
+    <span class="spacer"></span>
+    <button id="btnUndo">復原上一個</button>
+    <button id="btnCloseEditor">取消</button>
+    <button class="pri" id="btnApply">套用</button>
+  </div>
+  <div class="mut">在圖上拖曳畫框。套用後原圖會被取代,遮蔽的內容無法還原。</div>
+  <canvas id="editorCanvas"></canvas>
+</dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>
